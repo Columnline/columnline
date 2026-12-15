@@ -1,6 +1,6 @@
 # Package contents
 
-Version: 1.1.9
+Version: 1.1.10
 
 - using-columnline
 - developing-your-plan
@@ -12,8 +12,10 @@ Version: 1.1.9
 - working-columnline-leads
 - running-outreach-campaigns
 - analyzing-columnline-sites
+- editing-columnline-sites
 - preparing-columnline-content
 - working-with-columnline-agents
+- working-with-client-systems
 - driving-work-end-to-end
 - intaking-client-work
 - handling-snapshot-questions

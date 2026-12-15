@@ -2,6 +2,6 @@
   "schema": 1,
   "source": "Columnline/columnline-ops",
   "plugin": "columnline",
-  "version": "1.1.9",
-  "contentHash": "54338cc621efe61e383bbdc337d18091ccc1997116c3ffab101907c9d68fd06e"
+  "version": "1.1.10",
+  "contentHash": "bfcdfb62c84f9530553afd348b2ccfdae1a192fc2232e15a33173fedaf9b7408"
 }

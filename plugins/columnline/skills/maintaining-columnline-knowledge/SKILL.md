@@ -27,6 +27,13 @@ permanent. When a wiki is the right home, it calls the authenticated Knowledge
 MCP's simple save tool so the write has permissions, sources, history, and a
 receipt. It works through the same authenticated connection across supported AI clients.
 
+**Module map:** every Knowledge job, the tool for it, its answer size, the
+operator scripts, update windows, adjacent modules and live checks are in
+building-knowledge-bases/reference/module-map.md. Read it before
+changing or testing the module. Two size facts that bite: `knowledge_search`
+stays inside `max_chars`, but `knowledge_get` returns every citation outside
+`max_chars`, and `columnline_whoami` repeats every base.
+
 ## The outcome
 
 A person should be able to say “we decided this,” “remember this,” or “update
@@ -41,6 +48,8 @@ session still has to preserve three truths:
 This skill operates an existing knowledge base. To design or provision a new one, identify the needed sources and audience and involve the authorized administrator. This package does not provision infrastructure.
 
 ## Discover the current save action
+
+Every Knowledge tool, by job (save, review suggestions, history and restore, sections and pages, access, comments), is mapped in [reference/tools.md](reference/tools.md).
 
 Start with `using-columnline` to verify the signed-in identity and discover the
 current Knowledge save action. Describe its schema and use the write runner
@@ -189,9 +198,111 @@ The ordinary mechanics are deliberately short:
    the surfaced capability permits it. Do not manufacture collection IDs, a
    request key, a revision ID, a full replacement page for a small teaching,
    processing-policy wiring, curator runs, canary checks, or maintenance jobs.
+   **Do what the person said. It should feel this simple:**
+
+   | The person says | Use | What happens |
+   |---|---|---|
+   | "Remember this" (a fact) | `knowledge_save`, intent `capture` | Saved as a sourced fact. No page changes. |
+   | "Make a suggestion for this page" | `knowledge_save`, intent `propose`, with the page | A suggestion is filed and the answer names who decides it. Send only the change, as a short note with its source. |
+   | "Edit this page" / "make that change", and they can edit it | `knowledge_save`, intent `direct` | **Replaces the whole page.** Read it with `knowledge_get`, make the change inside its full text, send the complete page with its revision id. From a person's own the model, ChatGPT or Codex the first call returns a preview with a `confirm` code; their ask is the yes, so send the same arguments plus `confirm` right away and tell them what changed. Ask first only when the edit goes beyond what they asked (a rewrite, removed sections). |
+   | "Edit this page", but they cannot edit it | `knowledge_save`, intent `direct` | The server files it as a suggestion in the same call and the answer names who decides it. Tell them: "You can't edit this page, so it went in as a suggestion. Pat decides it." No second step. |
+
+   Never edit or suggest a change nobody asked for, and never send `confirm`
+   in a scheduled or unattended run: such a run only suggests. A direct edit
+   that would cut most of a page is refused; never get around that by sending
+   `allow_shorter` unless the person said the page should shrink.
 3. **Report the receipt.** Say Saved, Proposed, Needs a destination, Needs
    review, or Not authorized. Include only the base, saved fact or page,
    revision/proposal identifier, and safe link the receipt returns.
+   **On Proposed, always say who decides it.** The receipt's `approvers` and
+   `next` name the page owner, the base owner and the backup steward. Tell the
+   person in one line ("Pat decides this; you can message Pat if it is
+   urgent") and offer to draft that message. Never just say "it waits for an
+   approver".
+
+### Every suggestion needs someone to decide it
+
+Suggestions only work when a named person decides them. On one day, 40 sat
+undecided across 8 bases for up to ten weeks, and over half were filed by AI
+sessions under one operator's sign-in when the operator could have just made
+the edit. (Anyone who can edit a page may accept their own suggestion for it.)
+
+- **Look before you suggest.** `knowledge_list_bases` shows each base's
+  `owners` (owner and steward). If the base has none, say so plainly before
+  filing, and tell the person who to ask to name one.
+- **A suggestion is filed for a person, not as a parking place.** File one
+  only when the person in this session asked for the change, or clearly
+  agreed to it. Never file one to record your own idea, a cleanup you noticed,
+  or a guess. Tell the person instead, or put it on the base's work item.
+- **Never under the operator's name with nobody to decide it.** When this
+  session runs on a Columnline operator's sign-in (owner-wide access across
+  clients), do not file suggestions to a client base on your own judgment. If
+  the operator asked for the change and may edit the page, edit it (`direct`).
+  If it truly needs the client's decision, file it only when the base has a
+  named owner who is not the operator, and name that owner in the receipt.
+- **Scheduled and unattended runs** never file a suggestion to a base with no
+  named owner, and never file the same change again while an earlier one is
+  still waiting: add to the waiting one or report it in the run's receipt.
+- **One person, one connection.** A teammate files under their own sign-in,
+  never under the operator's, so the suggestion shows who really asked and the
+  operator can still approve it.
+
+### Naming a base's owner
+
+Every live base names two people, saved on the base (not in code):
+
+| Role | Who | Set with |
+|---|---|---|
+| owner | The person at the client who decides suggestions on this base | `knowledge_access_manage` action `set_owner`, `owner_role: owner`, `recipient` (email), `name`, optional `contact` |
+| steward | The Columnline person who backs them up | the same, `owner_role: steward` |
+
+A page can also name its own owner in its first line (`**Owner:** … ·
+**Status:** …`); that person comes first for suggestions on that page.
+The answer says `canApprove`. When it is false, the named person cannot
+decide anything yet: give them edit rights (`grant`, role `page_editor` or
+`editor`) in the same sitting. `clear: true` removes a name. Read it back
+with `knowledge_list_bases`.
+
+### Reviewing suggestions
+
+A person who can edit a page decides the suggestions for it. Their assistant
+does the reading; the person does the deciding.
+
+Where the connection lists one tool per action, the same actions are named
+`knowledge_proposals_review`, `knowledge_proposal_approve`,
+`knowledge_proposal_reject` and `knowledge_proposals_list`.
+
+1. **Notice.** When `columnline_whoami` or `knowledge_list_bases` shows
+   `knowledgeProposalsWaiting`, tell the person how many are waiting and offer
+   a brief. Do not start deciding.
+2. **Read everything in one call.** `knowledge_proposal_manage` with action
+   `review`. It returns every waiting suggestion with its text, who suggested
+   it and when, its sources, a `stale` tag when the page was edited after it
+   was suggested, and the current page.
+3. **Brief.** A short list, one line per suggestion: the page, what would
+   change in plain words, who suggested it, and whether it is stale. Then ask
+   which go in and which do not.
+4. **Do what the person decided.**
+   - Going in: write the complete page with every accepted change for that
+     page folded in. Call `approve` once per page with `proposal_ids` (all the
+     accepted suggestions for that page), `merged_content` and
+     `page_revision_id`. `merged_content` is the whole page, never only the new
+     words. A suggestion is never accepted as it is: it is usually a memo about
+     a change, not the page.
+   - Not going in: `reject` with `proposal_ids` and the person's `comment`.
+   - Stale: fold it into the page as it reads now, or reject it with the reason.
+5. **Report.** What went in, what did not, and the page links. A decision
+   closes the suggestion and is kept with who decided and their comment;
+   `list` with `show` set to `decided` reads them back. A page edit can be
+   undone from the page's history.
+
+**The weekly check (recommended for every owner).** An owner asks their own
+the model once: "Every Monday at 8 am, check my Columnline knowledge bases for
+suggestions waiting on me. If there are any, give me a short list (page, what
+would change, who suggested it, how old) and wait for my decisions. Never
+approve or reject on your own." The run only reads and briefs. Deciding stays
+with the owner, in a live conversation. Give the scheduled check an end date
+or a review date, and stop it when the person stops owning the base.
 
 `needs_destination` is not a reason to investigate. Present only the allowed
 choices returned by the tool. `needs_merge` means another writer changed the
@@ -219,6 +330,13 @@ Use the tools the server provides; the server, not the model, decides authority:
 
 1. Identify the authorized destination, using `knowledge_list_bases` when
    needed.
+   For private evidence on a page, call `knowledge_save` with `intent: propose`, `page_id`,
+   `protected_source_url`, and what the source supports in `teaching`. Reuse the same
+   `request_id` for a retry. Keep the URL out of the claim. Use `source_links` only
+   for public citations visible to page readers. To open a protected source, use
+   `knowledge_get` with `knowledge_base_id`, `document_id`, and `source_reference`.
+   Give the person their proposal ID for follow-up and their individual save receipt.
+
 2. Call `knowledge_save` with the teaching, optional base/page hint, source
    links, `as_of`, and intent.
 3. Report the returned receipt. If no authenticated write path exists, say

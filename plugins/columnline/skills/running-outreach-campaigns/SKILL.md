@@ -9,6 +9,8 @@ description: Prepare and review permission-based email campaigns using Columnlin
 
 Use this to organize a campaign for people who agreed to receive it, or to review an existing campaign. It works through the user's authorized Columnline connection and existing campaign tools, including Instantly.AI where connected. Check recipient permission and opt-outs first. Then prepare the audience and draft, show the exact changes, and keep the required human decision before loading or sending.
 
+Every Outreach tool, by job (campaigns, mailboxes, batches, Library, calendar, comments and replies to people who wrote back), is mapped in [reference/tools.md](reference/tools.md).
+
 ## Recipient permission comes first
 
 This skill does not create or run unsolicited bulk email campaigns. Do not use it to scrape or buy contacts for unsolicited sequences, replenish a cold-email list, or scale messages to people who have not agreed to receive them. A user's instruction to launch, a relevant job title, a public work address, a verified email, or successful delivery is not recipient permission.
@@ -52,7 +54,7 @@ A yes to this plan covers checking, enriching and saving the permission-cleared 
 
 ## Step 2: Sample, then prove fit
 
-1. Start from the agreed permission-cleared audience or the user's own permission records. Use enrichment only to check those existing identities and needed fields. Preserve each source ID and permission reference; exclude missing permission, wrong fit, duplicates and contradicted identities. Do not acquire a list of strangers for a campaign or broaden the audience merely because a provider can return more records.
+1. Start from the agreed permission-cleared audience or the user's own permission records. Use enrichment only to check those existing identities and needed fields. Preserve each source ID and permission reference; exclude missing permission, wrong fit, duplicates and contradicted identities. Do not acquire a list of strangers for a campaign or broaden the audience merely because a provider can return more records. When those permission-cleared records arrive as a file or a CRM export, bring them in with `leads_bulk_import` ([Working Columnline Leads](../working-columnline-leads/SKILL.md)): a preview, the person's yes, then a receipt of created, merged and rejected rows.
 2. Default to ten eligible, permission-cleared rows. When fewer than ten remain, use all eligible rows and report the actual count. Show opt-outs and missing-permission exclusions separately; never replace them with strangers. If the person chooses a larger permission-cleared import followed by filtering, agree the import limit, cost policy and research time limit first. Freeze the sample before detailed fit review; retain the raw count, rejects and reasons. Do not replace failed sample members to inflate its pass rate. A previously failed sample stays failed; a method change is not a retroactive pass.
 3. Research companies once, using supplied descriptions and estimates first. Use one supported estimate when that meets the brief; do not require independent corroboration of every provider field. Missing phone, LinkedIn, a fresh buying trigger or extra project research does not fail a lead unless the brief makes it required. Stop at the agreed research limit and retain unresolved cases separately. Known wrong fit stays excluded. Required numeric headcount and credible conflicting evidence remain governed by the brief.
 4. Show the exact sample and its actual size with a one-line fit reason per row, uncertainty, raw-to-filtered yield, actual cost and effort. At least 80% of the eligible sample must meet the agreed fit rule (eight of ten when the sample has ten). Every included person must meet the permission gate. If the fit threshold fails, refine once using only the existing permitted audience and actual authorization, then stop dependent scaling after a second failure. Do not require every optional field or call unchecked full-list contacts individually proven.
@@ -69,6 +71,10 @@ A yes to this plan covers checking, enriching and saving the permission-cleared 
 
 ## Step 4: Campaign
 
+Where each Outreach screen, route and tool lives is in operating-outreach.
+
+**Start with this workspace's Outreach SOP.** Each workspace keeps a short SOP for how it uses the Outreach page, in its own Materials library: kind `sop`, tagged `module:outreach` (`materials_read` with `action=list`, then `get`). Read it before working Outreach for that workspace; it holds that workspace's own review shape, sources and checks. When it and this skill disagree on that workspace's process, the SOP wins; correct it as a new version of the same Material. A draft SOP is still under review: use it, and say it is a draft. If none exists yet, say so and follow this skill.
+
 When a client reviews the copy in a doc, follow keeping-client-copy-in-sync: one doc per campaign group, a map of which campaign and step holds each email at the top, and its checker passing before anyone calls the campaign ready. Any split, merge or swap of emails updates that doc the same day.
 
 Write within the recipients' permitted purpose and requested frequency. Workspace copy rules cannot override recipient permission or opt-outs:
@@ -79,13 +85,13 @@ Write within the recipients' permitted purpose and requested frequency. Workspac
 - Keep copy short and relevant. Use one variation when a comparison is requested.
 - Every variable used in the copy exists on every lead, with the exact same key.
 
-Use a discovered, described action or the matching same-role Platform control to create one **draft** or **paused** campaign per group within the agreed plan. Use its supported audience/load path only for the cleared, approved audience. For a batch loader, preserve its exact current approved hash and required review. For `leads_outside_actions`, preview without `confirm`, show the actual audience, exclusions and effect, then wait for the person's explicit yes before calling with the returned confirm word and unchanged arguments. Never answer that confirmation for the person. Read the load receipt and campaign membership back, including counts, variables on three random leads and the next sending window. A saved source batch is not proof of loading.
+Use a discovered, described action or the matching same-role Platform control to create one **draft** or **paused** campaign per group within the agreed plan. Use its supported audience/load path only for the cleared, approved audience. For a batch loader, preserve its exact current approved hash and required review. For `leads_outside_actions`, preview without `confirm`, show the actual audience, exclusions and effect, then wait for the person's explicit yes before calling with the returned confirm word and unchanged arguments. Never answer that confirmation for the person. Read the load receipt and campaign membership back, including counts, variables on three random leads and the next sending window. A saved source batch is not proof of loading. The load preview and its receipt name the campaign's `provider`; a provider that cannot be loaded from Columnline yet is refused there in plain words, and the people go on a List instead.
 
 If no governed create/load action or same-role app control is available, report that exact gap and retain the prepared draft and audience receipts. Do not replace the missing action, a refusal, or a required confirmation with a direct sending-provider API call or internal credential. After an uncertain load, inspect the saved receipt and provider membership through the supported read path. Follow the described action's bounded recovery: `leads_outside_actions` permits at most one further call with the same confirm word and unchanged arguments after that read-back. Never preview again or generate a new retry identity to resolve an uncertain load. If it remains uncertain, stop and report that some people may already have been loaded.
 
 ## Step 5: Batch record
 
-Make the batch with `outreach_batch_create`: name, the approach in one line, and every campaign's `platformCampaignId`. **A batch can never be changed or deleted.** Read the name, approach and campaigns back and get a clear yes first. Keep the `request_id` you generated.
+Make the batch with `outreach_batch_create`: name, the approach in one line, and every campaign's `platformCampaignId`. Read the name, approach and campaigns back and get a clear yes first. Keep the `request_id` you generated. A batch can be planned ahead with a proposed launch day, renamed, given other campaigns or deleted later by a workspace admin or Columnline staff; use only a batch tool discovery returns, and never treat an edit or delete as a launch or a pause. A batch is persistent, and what is in it changes over time: use `outreach_batch_members` to add a campaign or a workflow in another tool (for example a GoHighLevel workflow, by the id its program row carries), to mark one off with its date, or to move one to another batch. Marked off stays listed in the batch; nothing is deleted, and nothing is written to the sending tool.
 
 ## Step 6: Launch gate
 
@@ -96,6 +102,22 @@ Launching sends real email. Before it, and before each later send window, run th
 - After the first sending window, read delivery, failures, opt-outs, complaints and provider pauses. If permission is disputed or a provider raises an abuse warning, stop further sends through the supported control and report it. Never work around that warning.
 - Do not automatically replenish or widen the audience. A new audience needs its own permission evidence and the relevant human decisions.
 - Handle replies within what the person requested. Stop marketing follow-up when the recipient declines or opts out.
+
+## Ideas before a campaign: which tool does which job
+
+An idea for a push is planned on the Outreach Pipeline before any list or copy is built. The idea tools carry the same names and arguments as Content's and Ads'; only the first word changes.
+
+| Job | Tool |
+|---|---|
+| Add ideas (up to 20, each in one line) | `outreach_ideas_add` |
+| List ideas, or open one with its comments and history | `outreach_ideas_read` |
+| Move one idea a stage (develop, submit, approve, reject, return, reopen) | `outreach_idea_move` |
+| Approve, Park or Kill (up to 25 at once, each with an optional reason) | `outreach_ideas_decide` |
+| Write the copy and audience on a draft | `outreach_idea_save` |
+| Record the copy, audience and launch approvals | `outreach_idea_approval` |
+| Comment, reply, resolve | `outreach_idea_comment`, `outreach_idea_comment_reply`, `outreach_idea_comment_resolve`, `outreach_idea_comment_reopen` |
+
+Every save previews first: call once without `confirm` to see what would happen, then again with the confirm word to save. Approving an idea makes its draft. It sends nothing, loads no lead and starts no campaign, and an approval is only a record of who said yes. Only Columnline staff write and decide ideas; a client's approver decides one that was sent to Review.
 
 ## Working efficiently
 
@@ -108,7 +130,7 @@ Launching sends real email. Before it, and before each later send window, run th
 
 - A step would spend past the approved ceiling.
 - The sample fails twice.
-- The exact sample/full-audience decision, load preview confirmation or immutable batch needs the person's yes.
+- The exact sample/full-audience decision, load preview confirmation, or a batch's creation, edit or deletion, needs the person's yes.
 - Anything would send email or load leads into a live campaign.
 - A tool refuses with a permission error. Report the exact message to the workspace admin; do not work around it.
 

@@ -33,6 +33,8 @@ Every worker follows the finish rule its check-in returns (the owner, Nov 3): as
 | Accepted work is live or complete | [operating-accepted-work](../operating-accepted-work/SKILL.md) | Keep functioning parent Live; improvements are child asks/fixes |
 | Outcome/case-study review | [closing-proven-work](../closing-proven-work/SKILL.md) | Evidence and document acceptance; no automatic Proven sweep |
 
+Columnline staff: intake setup and its tools (add a client, sources, whole conversations, scheduled jobs that use intake) are in operating-client-intake.
+
 Six shared workers own acknowledgment, plan preparation, plan acceptance, accepted queue, delivery-acceptance package preparation and delivery acceptance. Focused skills do not imply extra timers. Questions prep/check drafts and flags; it never answers clients automatically. Internal intake is stopped. Only the Codex general pipeline grader is active; it reviews both engines and does not perform the work it grades.
 
 ## Everyday requests

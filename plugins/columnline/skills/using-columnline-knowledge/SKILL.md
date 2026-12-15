@@ -14,6 +14,13 @@ Attio relationship, a Fathom transcript, and the code without pretending they
 all mean the same thing. The answer shows what is current, what is historical,
 and what is still uncertain.
 
+**Module map:** every Knowledge job, the tool for it, its answer size, the
+operator scripts, update windows, adjacent modules and live checks are in
+building-knowledge-bases/reference/module-map.md. Read it before
+changing or testing the module. Two size facts that bite: `knowledge_search`
+stays inside `max_chars`, but `knowledge_get` returns every citation outside
+`max_chars`, and `columnline_whoami` repeats every base.
+
 ## The rule
 
 **Knowledge explains meaning and history. The live owner decides current
@@ -66,7 +73,10 @@ conclude access is missing from the initial tool list alone.
    base (read, contribute, propose, direct, and so on). Never assume a base
    exists, and never assume an action a base did not return. A base missing
    from the list has no access, not a base to search anyway. Zero bases means
-   zero Knowledge access.
+   zero Knowledge access. Each base also lists its `owners`: the person who
+   decides suggestions there and the Columnline steward who backs them up.
+   Use those names when someone asks who owns a base, who approves a change,
+   or who to ask about a page.
 4. Use a Knowledge-base ID for search and get. Internal collection pairings
    are compatibility detail and do not belong in ordinary reasoning.
 5. If neither direct tools nor authorized discovery returns Knowledge actions, continue with other authorized

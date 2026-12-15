@@ -8,8 +8,8 @@ Read [system.md](system.md) first. Everything there still holds. A Mission adds 
 
 ## The two kinds
 
-- **Finite.** Stops when its objective is shown done, with evidence. Example: "Every REA website form gets a reply
-  in under five minutes, measured for two weeks."
+- **Finite.** Stops when its objective is shown done, with evidence. Example: "Every website form gets a reply in
+  under five minutes, measured for two weeks."
 - **Ongoing.** Keeps operating after a milestone, and improves within the same objective and permissions. Example:
   "Five or six qualified prospect meetings a week; then raise their quality." That example is not permission to
   launch outbound or contact anyone.
