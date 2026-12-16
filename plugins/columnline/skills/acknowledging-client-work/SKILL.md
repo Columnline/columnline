@@ -19,6 +19,10 @@ Canonical ask, complete actual thread and receipts, current tenant rules, existi
 
 Determine what is owed and by when. Reuse prior truthful acknowledgment, including a dated owner commitment already recorded. Respect working-day/agreed-date and builder-accepted-date exceptions. Send only within actual current authority on the verified original source, with applicable eyes reaction. Missing owner/date/authority produces a specific decision draft; do not invent an urgent completion SLA.
 
+## Columnline tools for this stage
+
+Read the plan and its board stage with `initiative_get` and `initiatives_board_read`. A client-visible note on the initiative is `initiative_post`; a plan-level update is `your_plan_publish_update`. Every run starts with `scheduled_check_in` and ends with `scheduled_check_out` (or `mission_check_in` / `mission_check_out` for a Mission). Read the tenant's routing first with `tenant_intake_profile_read`, and the initiative with `initiative_get`. To send the acknowledgment itself, use `intake_acknowledgment_send` on the caught message: preview first, then send with the preview's token. It is refused while the client's saved setting is `blocked`, and a refusal is final for that call (see `operating-client-intake`, "Sending an acknowledgment"). Read each tool's fields with `columnline_describe_tool` first; a tool you cannot see is a named gap, never a reason to borrow access.
+
 ## Exit and exceptions
 
 Actual acknowledgment/commitment and exact date/source evidence recorded on this issue. A parent milestone or mere manual label is not a substitute for the commitment.
